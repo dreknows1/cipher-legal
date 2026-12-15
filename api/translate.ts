@@ -19,17 +19,15 @@
 // pledge still applies; if "data never leaves the region" ever becomes a
 // marketing CLAIM, harden to v3 Advanced + a regional endpoint (OAuth).
 //
-// METERING: stateless for launch — the client's CloudUsage meter gates the
-// free/Pro allowance. The x-cipher-device header (anonymous per-install UUID)
-// is already sent so a durable server meter (Vercel KV: atomic INCR on a
-// day-scoped key) can drop in as a fast-follow WITHOUT an app update.
+// Free usage is tracked on the client. Accept both legacy per-install
+// and current per-request UUIDs. Never forward them to the provider.
 
 export const config = { runtime: "edge" };
 
 const GOOGLE_KEY = process.env.GOOGLE_TRANSLATE_API_KEY ?? "";
 const GOOGLE_ENDPOINT = "https://translation.googleapis.com/language/translate/v2";
 
-const MAX_CHARS = 1000; // keyboard text is short — clamp to bound cost/abuse
+const MAX_UNITS = 1000; // UTF-16 units, matched by the iOS client
 
 // Validate languages by SHAPE, not an allow-list — the proxy must NEVER be the
 // thing that clamps Cipher's language count. Google rejects genuine unknowns.
@@ -69,8 +67,7 @@ export default async function handler(req: Request): Promise<Response> {
   // Not configured yet (no Google key): fail loud and cheap.
   if (!GOOGLE_KEY) return json({ error: "not-configured" }, 503);
 
-  // Anonymous per-install device token (client-generated UUID). Required now so
-  // the meter can be enforced later with no client change; not persisted here.
+  // Compatibility only. Never use this value as identity or authorization.
   const device = (req.headers.get("x-cipher-device") ?? "").trim();
   if (!/^[0-9a-fA-F-]{36}$/.test(device)) return json({ error: "device" }, 400);
 
@@ -81,13 +78,16 @@ export default async function handler(req: Request): Promise<Response> {
     return json({ error: "bad json" }, 400);
   }
 
-  const q = (payload.q ?? "").slice(0, MAX_CHARS);
-  const source = String(payload.source ?? "");
-  const target = String(payload.target ?? "");
-
-  if (!q.trim()) return json({ error: "empty" }, 400);
-  if (!LANG_RE.test(source) || !LANG_RE.test(target)) return json({ error: "lang" }, 400);
-  if (source === target) return json({ translation: q });
+  const { q, source, target } = payload ?? {};
+  if (typeof q !== "string" || !q.trim()) return json({ error: "empty" }, 400);
+  if (q.length > MAX_UNITS) return json({ error: "too-long" }, 413);
+  if (typeof source !== "string" || typeof target !== "string" ||
+      (source !== "auto" && !LANG_RE.test(source)) || !LANG_RE.test(target)) {
+    return json({ error: "lang" }, 400);
+  }
+  if (googleCode(source) === googleCode(target)) {
+    return json({ translation: q, detectedSourceLanguage: source, unchanged: true });
+  }
 
   let googleRes: Response;
   try {
@@ -99,7 +99,7 @@ export default async function handler(req: Request): Promise<Response> {
       },
       body: JSON.stringify({
         q,
-        source: googleCode(source),
+        ...(source === "auto" ? {} : { source: googleCode(source) }),
         target: googleCode(target),
         format: "text", // never HTML — faithful plain text
         model: "nmt",
@@ -109,15 +109,21 @@ export default async function handler(req: Request): Promise<Response> {
   } catch {
     return json({ error: "upstream" }, 502);
   }
+  if (googleRes.status === 400) return json({ error: "unsupported" }, 422);
+  if (googleRes.status === 429) return json({ error: "busy" }, 503);
   if (!googleRes.ok) return json({ error: "upstream", code: googleRes.status }, 502);
 
   // Google: { "data": { "translations": [ { "translatedText": "..." } ] } }
   const data = (await googleRes.json().catch(() => null)) as
-    | { data?: { translations?: Array<{ translatedText?: string }> } }
+    | { data?: { translations?: Array<{ translatedText?: string; detectedSourceLanguage?: string }> } }
     | null;
   const raw = data?.data?.translations?.[0]?.translatedText ?? "";
   const translation = decodeEntities(raw).trim();
   if (!translation) return json({ error: "empty" }, 502);
 
-  return json({ translation }); // nothing above is logged
+  const detected = source === "auto" ? data?.data?.translations?.[0]?.detectedSourceLanguage : source;
+  const detectedSourceLanguage = detected && LANG_RE.test(detected) ? detected : undefined;
+  const unchanged = detectedSourceLanguage !== undefined &&
+    googleCode(detectedSourceLanguage).toLowerCase() === googleCode(target).toLowerCase();
+  return json({ translation, detectedSourceLanguage, unchanged });
 }
