@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Set up the Cipher keyboard</title>
-<meta name="description" content="Turn on the Cipher keyboard on your iPhone in about a minute — then translate as you type, in any app.">
+<meta name="description" content="Set up the Cipher keyboard on iPhone. Translate a draft and read a copied reply in supported chat apps.">
 <style>
   :root{
     --navy:#03061d; --navy2:#0a0f2e; --ink:#eef1ff; --muted:#9aa3d4;
@@ -110,7 +110,7 @@
 
   <span class="pill">iPhone setup</span>
   <h1>Turn on the Cipher keyboard</h1>
-  <p class="lede">About a minute in Settings. Then translate as you type &mdash; in Messages, WhatsApp, anywhere.</p>
+  <p class="lede">Set up your languages once, then translate drafts and copied replies in Messages, WhatsApp and other supported apps.</p>
   <p class="time" aria-label="Takes about one minute">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
     Takes about one minute
@@ -165,7 +165,7 @@
 
     <li class="step">
       <span class="num">4</span>
-      <h3>For translate-as-you-type: turn on <em>Allow Full Access</em></h3>
+      <h3>For online translation, turn on <em>Allow Full Access</em></h3>
       <div class="rows">
         <div class="row">
           <span class="tile t-cipher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 8a5 5 0 1 0 0 8M12 3v2M12 19v2"/></svg></span>
@@ -186,10 +186,18 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 2.6 15.5 0 18M12 3c-2.6 2.5-2.6 15.5 0 18"/></svg>
     </span>
     <div>
-      <h3>Now use it anywhere</h3>
-      <p>In any app, press and hold the <strong>&#127760; globe key</strong> on your keyboard, then choose <strong>Cipher</strong>.</p>
+      <h3>Open Cipher in your chat</h3>
+      <p>Tap the reply field. Hold the <strong>&#127760; globe key</strong> and choose <strong>Cipher</strong>. Choose your language on the left and theirs on the right.</p>
     </div>
   </div>
+
+  <section class="fa" aria-labelledby="pair-h">
+    <h2 id="pair-h">Translate in both directions</h2>
+    <p>In Cipher 1.3, set English on the left and Spanish on the right for this example. The same pair stays selected until you change it.</p>
+    <p><strong>Write a reply.</strong> Type “Good night” and tap <strong>Translate</strong> on the keyboard. Check “Buenas noches” before sending. Tap <strong>Undo translation</strong> to restore your original draft.</p>
+    <p><strong>Read a reply.</strong> Copy “Hola” in the chat. Tap <strong>Paste</strong> on Cipher and choose <strong>Allow Paste</strong> if iOS asks. You’ll see “Hola” and “Hello” together. Tap <strong>Close</strong> to continue typing.</p>
+    <p>Choose <strong>Translate once</strong> for a single request or <strong>Remember</strong> to skip that online prompt in future. Translate and Paste have separate permissions. The iOS paste prompt is separate.</p>
+  </section>
 
   <section class="fa" aria-labelledby="fa-h">
     <h2 id="fa-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>What &ldquo;Allow Full Access&rdquo; really does</h2>
@@ -197,7 +205,7 @@
     <ul>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 6"/></svg>The keyboard types fully <strong>without</strong> Full Access &mdash; letters, numbers, emoji, autocorrect. Online translation requires it.</li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 6"/></svg>Online translation sends text and language choices through a relay to Google Cloud Translation. The relay receives a random identifier. See Privacy for details.</li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 6"/></svg>It&rsquo;s automatically off in password, card-number, and other sensitive fields.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 6"/></svg>Avoid translating passwords, payment details or other sensitive text. Cipher disables translation in secure fields and certain keyboard types.</li>
     </ul>
   </section>
 
