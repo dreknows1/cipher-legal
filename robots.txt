@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cipher-legal.vercel.app/sitemap.xml
